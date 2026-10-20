@@ -1,0 +1,79 @@
+# Builds a release of the package: a VPM zip (what VCC installs), a .unitypackage, and package.json, attached to a
+# GitHub release tagged with package.json's version; its notes are that version's CHANGELOG.md section.
+# Adapted from vrchat-community/template-package (here the repository is the package itself, not a Unity project).
+# Run it from the Actions tab (or: gh workflow run release.yml), then rebuild the listing (Bavi-VPM).
+name: Build Release
+
+on:
+  workflow_dispatch:
+
+env:
+  packageName: com.bavi.motion-patcher
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      packagePath: Packages/com.bavi.motion-patcher
+    steps:
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          path: source
+
+      - name: Get Version
+        id: version
+        run: echo "value=$(jq -r .version source/package.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Set Environment Variables
+        run: |
+          echo "zipFile=${{ env.packageName }}-${{ steps.version.outputs.value }}.zip" >> "$GITHUB_ENV"
+          echo "unityPackage=${{ env.packageName }}-${{ steps.version.outputs.value }}.unitypackage" >> "$GITHUB_ENV"
+          echo "version=${{ steps.version.outputs.value }}" >> "$GITHUB_ENV"
+
+      # A release needs its changelog entry ("## [x.y.z] - date"); its section becomes the release notes.
+      - name: Release Notes From CHANGELOG
+        run: |
+          awk -v v="${{ env.version }}" '
+            $0 ~ "^## \\[" v "\\]" { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' source/CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then echo "CHANGELOG.md has no entry for ${{ env.version }}"; exit 1; fi
+          if git -C source ls-remote --exit-code --tags origin "refs/tags/${{ env.version }}" > /dev/null; then
+            echo "Version ${{ env.version }} is already released: bump package.json's version first."; exit 1
+          fi
+
+      # The repository is the package: stage it where Unity expects an embedded package.
+      - name: Stage Package
+        run: |
+          mkdir -p "${{ env.packagePath }}"
+          rsync -a --exclude '.git' --exclude '.github' --exclude '.gitignore' --exclude '.gitattributes' source/ "${{ env.packagePath }}/"
+
+      - name: Create Package Zip
+        working-directory: "${{ env.packagePath }}"
+        run: zip -r "${{ github.workspace }}/${{ env.zipFile }}" .
+
+      - name: Track Package Meta Files
+        run: find "${{ env.packagePath }}/" -name \*.meta >> metaList
+
+      - name: Create UnityPackage
+        uses: pCYSl5EDgo/create-unitypackage@v1.2.3
+        with:
+          package-path: ${{ env.unityPackage }}
+          include-files: metaList
+
+      - name: Make Release
+        uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844
+        with:
+          files: |
+            ${{ env.zipFile }}
+            ${{ env.unityPackage }}
+            ${{ env.packagePath }}/package.json
+          tag_name: ${{ env.version }}
+          target_commitish: ${{ github.sha }}
+          name: Bavi Motion Patcher ${{ env.version }}
+          body_path: notes.md

@@ -1,0 +1,42 @@
+{
+    "name": "Bavi.MotionPatcher.Editor",
+    "rootNamespace": "Bavi.MotionPatcher.Editor",
+    "references": [
+        "Bavi.MotionPatcher",
+        "nadena.dev.ndmf",
+        "nadena.dev.ndmf.runtime",
+        "VRC.SDKBase",
+        "VRC.SDK3A"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "System.Collections.Immutable.dll",
+        "VRCSDK3A.dll",
+        "VRCSDKBase.dll",
+        "VRC.Dynamics.dll",
+        "VRC.SDK3.Dynamics.Constraint.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "BAVI_VRCSDK",
+        "BAVI_NDMF"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.vrchat.avatars",
+            "expression": "",
+            "define": "BAVI_VRCSDK"
+        },
+        {
+            "name": "nadena.dev.ndmf",
+            "expression": "[1.6.0,2.0.0)",
+            "define": "BAVI_NDMF"
+        }
+    ],
+    "noEngineReferences": false
+}

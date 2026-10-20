@@ -1,0 +1,22 @@
+{
+    "name": "Bavi.MotionPatcher",
+    "rootNamespace": "Bavi.MotionPatcher",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "BAVI_VRCSDK"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.vrchat.avatars",
+            "expression": "",
+            "define": "BAVI_VRCSDK"
+        }
+    ],
+    "noEngineReferences": false
+}
