@@ -1,8 +1,9 @@
 {
   "name": "com.bavi.motion-patcher",
   "displayName": "Bavi Motion Patcher",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "unity": "2022.3",
+  "type": "tool",
   "description": "Patches recorded or hand-made motions into a VRChat avatar's controllers and expressions menu (up to 8, with a Height dial for couches, chairs and props), and lets recorded gestures drive the avatar's own gesture expressions (basic 2-layer FX, ComboGesture, FaceEmo). Non-destructive: patched at build by NDMF, works with Modular Avatar, VRCFury and Avatar Optimizer.",
   "author": {
     "name": "Bird",

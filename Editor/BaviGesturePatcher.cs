@@ -76,7 +76,7 @@ namespace Bavi.MotionPatcher.Editor
         }
 
         static bool IsFloat(VirtualAnimatorController fx, string name) =>
-            fx.Parameters.TryGetValue(name, out AnimatorControllerParameter p) && p.type == AnimatorControllerParameterType.Float;
+            fx.Parameters.TryGetValue(name, out AnimatorControllerParameter? p) && p != null && p.type == AnimatorControllerParameterType.Float;
 
         /// <summary>Patches the FX controller; adds nothing when nothing in it reads a gesture.</summary>
         public static Report Patch(VirtualAnimatorController fx)
@@ -442,7 +442,7 @@ namespace Bavi.MotionPatcher.Editor
             {
                 return result;
             }
-            var names = new HashSet<string>(Hands.SelectMany(h => new[] { h.real, h.realWeight }));
+            HashSet<string> names = new HashSet<string>(Hands.SelectMany(h => new[] { h.real, h.realWeight }));
             foreach (AnimatorControllerLayer layer in controller.layers)
             {
                 int uses = 0;

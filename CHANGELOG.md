@@ -4,6 +4,17 @@ All notable changes to Bavi Motion Patcher. The format follows [Keep a Changelog
 and versions follow [Semantic Versioning](https://semver.org/): a new major version when parameter names, layer names
 or the component's fields change in a way that breaks existing avatars or clips.
 
+## [1.0.1] - 2026-10-20
+
+### Fixed
+
+- Two compiler warnings when the package is first imported (CS8600 and CS8602 in `BaviGesturePatcher.cs`). Nothing
+  changes in what it builds.
+
+### Changed
+
+- The package is listed as a tool (`"type": "tool"`) in VCC and on the listing page.
+
 ## [1.0.0] - 2026-10-20
 
 ### Added
