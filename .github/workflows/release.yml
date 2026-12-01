@@ -1,11 +1,18 @@
 # Builds a release of the package: a VPM zip (what VCC installs), a .unitypackage, and package.json, attached to a
 # GitHub release tagged with package.json's version; its notes are that version's CHANGELOG.md section.
 # Adapted from vrchat-community/template-package (here the repository is the package itself, not a Unity project).
-# Run it from the Actions tab (or: gh workflow run release.yml), then rebuild the listing (Bavi-VPM).
+# Run it from the Actions tab (or: gh workflow run release.yml). By default the release is a draft: check it, publish
+# it, then rebuild the listing (Bavi-VPM). Releases are immutable once published, so the draft is the time to check.
+# Every action is pinned to an exact commit (a moved tag cannot change what runs); the repository requires it.
 name: Build Release
 
 on:
   workflow_dispatch:
+    inputs:
+      draft:
+        description: "Make the release a draft (publish it after checking it)"
+        type: boolean
+        default: true
 
 env:
   packageName: com.bavi.motion-patcher
@@ -20,7 +27,7 @@ jobs:
     steps:
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           path: source
 
@@ -61,13 +68,13 @@ jobs:
         run: find "${{ env.packagePath }}/" -name \*.meta >> metaList
 
       - name: Create UnityPackage
-        uses: pCYSl5EDgo/create-unitypackage@v1.2.3
+        uses: pCYSl5EDgo/create-unitypackage@b5c57408698b1fab8b3a84d4b67f767b8b7c0be9 # v1.2.3
         with:
           package-path: ${{ env.unityPackage }}
           include-files: metaList
 
       - name: Make Release
-        uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844
+        uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # pinned commit
         with:
           files: |
             ${{ env.zipFile }}
@@ -77,3 +84,4 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: Bavi Motion Patcher ${{ env.version }}
           body_path: notes.md
+          draft: ${{ inputs.draft }}
